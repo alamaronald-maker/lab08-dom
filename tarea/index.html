@@ -118,6 +118,49 @@
                 </div>
             </section>
 
+            <!-- CONSULTA DE MOVIMIENTOS POR MES Y AÑO -->
+            <section id="consultaMensual">
+                <h2>Consulta de mis movimientos por mes</h2>
+
+                <p>
+                    Selecciona un mes y un año para consultar tus
+                    ingresos, gastos y saldo, además del detalle
+                    de tus movimientos.
+                </p>
+
+                <label for="mesConsulta">
+                    Selecciona el mes y año:
+                </label>
+                <input type="month" id="mesConsulta">
+
+                <div id="resumenPeriodo">
+                    <h3>Resumen del periodo seleccionado</h3>
+
+                    <p>
+                        Ingresos:
+                        <strong id="ingresosPeriodo">S/ 0.00</strong>
+                    </p>
+
+                    <p>
+                        Gastos:
+                        <strong id="gastosPeriodo">S/ 0.00</strong>
+                    </p>
+
+                    <p>
+                        Saldo:
+                        <strong id="saldoPeriodo">S/ 0.00</strong>
+                    </p>
+                </div>
+
+                <div id="detallePeriodo">
+                    <h3>Detalle de movimientos del mes</h3>
+                    <ul id="listaMovimientosPeriodo"></ul>
+                    <p id="mensajePeriodo">
+                        Selecciona un mes para consultar tus movimientos.
+                    </p>
+                </div>
+            </section>
+
             <section id="historial">
                 <h2>Historial de movimientos</h2>
                 <ul id="listaMovimientos"></ul>

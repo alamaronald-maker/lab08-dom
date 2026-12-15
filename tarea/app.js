@@ -1,4 +1,3 @@
-
 // ==========================================
 // MI CONTROL FINANCIERO
 // SUPABASE + SESIONES + DATOS POR USUARIO
@@ -209,7 +208,8 @@ if (formularioAcceso) {
                 mostrarMensajeAcceso(
                     "Error al iniciar sesión: " + error.message
                 );
-                return;
+
+                                return;
             }
 
             usuarioActual = data.user;
@@ -421,7 +421,7 @@ function mostrarFuentes() {
     selector.innerHTML =
         '<option value="">Selecciona una fuente</option>';
 
-    fuentes.forEach(fuente => {
+            fuentes.forEach(fuente => {
         const elemento = document.createElement("li");
         elemento.textContent = fuente.descripcion() + " ";
 
@@ -632,7 +632,7 @@ if (formularioMovimiento) {
 function mostrarMovimientos() {
     const lista = obtenerElemento("listaMovimientos");
 
-    if (!lista) return;
+        if (!lista) return;
 
     lista.innerHTML = "";
 
@@ -891,9 +891,111 @@ function actualizarResumen() {
             elemento.textContent = "S/ " + valor.toFixed(2);
         }
     });
+
+    actualizarResumenPeriodo();
 }
 
-// 24. SELECTOR DE FUENTES
+// 24. CONSULTA DE MOVIMIENTOS POR MES Y AÑO
+
+function actualizarResumenPeriodo() {
+    const selectorMes = obtenerElemento("mesConsulta");
+    const listaPeriodo = obtenerElemento("listaMovimientosPeriodo");
+    const mensajePeriodo = obtenerElemento("mensajePeriodo");
+
+    if (!selectorMes || !listaPeriodo) return;
+
+    // Si todavía no se ha elegido un mes, mostrar el mes actual.
+    if (!selectorMes.value) {
+        selectorMes.value = obtenerFechaActual().slice(0, 7);
+    }
+
+    const periodoSeleccionado = selectorMes.value;
+
+    let ingresos = 0;
+    let gastos = 0;
+
+    const movimientosPeriodo = movimientos.filter(movimiento =>
+        String(movimiento.fecha).slice(0, 7) === periodoSeleccionado
+    );
+
+    movimientosPeriodo.forEach(movimiento => {
+        const monto = Number(movimiento.monto) || 0;
+
+        if (movimiento.tipo === "ingreso") {
+            ingresos += monto;
+        } else if (movimiento.tipo === "gasto") {
+            gastos += monto;
+        }
+    });
+
+    const resumenPeriodo = {
+        ingresosPeriodo: ingresos,
+        gastosPeriodo: gastos,
+        saldoPeriodo: ingresos - gastos
+    };
+
+    Object.entries(resumenPeriodo).forEach(([id, valor]) => {
+        const elemento = obtenerElemento(id);
+
+        if (elemento) {
+            elemento.textContent = "S/ " + valor.toFixed(2);
+        }
+    });
+
+    listaPeriodo.innerHTML = "";
+
+    if (movimientosPeriodo.length === 0) {
+        if (mensajePeriodo) {
+            mensajePeriodo.textContent =
+                "No hay movimientos registrados para este mes.";
+        }
+        return;
+    }
+
+    if (mensajePeriodo) {
+        mensajePeriodo.textContent =
+            "Se encontraron " + movimientosPeriodo.length +
+            " movimiento(s) en el periodo seleccionado.";
+    }
+
+    movimientosPeriodo.forEach(movimiento => {
+        const elemento = document.createElement("li");
+
+        const fuente = fuentes.find(item =>
+            String(item.id) === String(movimiento.fuenteId)
+        );
+
+        const nombreFuente = movimiento.tipo === "ingreso"
+            ? (fuente ? fuente.nombre : "Fuente eliminada")
+            : "Gasto";
+
+        const tipoTexto = movimiento.tipo === "ingreso"
+            ? "Ingreso"
+            : "Gasto";
+
+        const detalle = document.createElement("span");
+        detalle.textContent =
+            tipoTexto + " | " +
+            nombreFuente + " | " +
+            movimiento.descripcionTexto + " | " +
+            movimiento.fecha + " | " +
+            "S/ " + Number(movimiento.monto).toFixed(2);
+
+        elemento.appendChild(detalle);
+        listaPeriodo.appendChild(elemento);
+    });
+}
+
+const selectorMesConsulta = obtenerElemento("mesConsulta");
+
+if (selectorMesConsulta) {
+    selectorMesConsulta.addEventListener(
+        "change",
+        actualizarResumenPeriodo
+    );
+}
+
+// 25. SELECTOR DE FUENTES
 
 function actualizarSelectorFuente() {
     const tipoElemento = obtenerElemento("tipo");
@@ -913,7 +1015,7 @@ if (selectorTipo) {
     );
 }
 
-// 25. RECUPERAR SESIÓN AL RECARGAR
+// 26. RECUPERAR SESIÓN AL RECARGAR
 
 async function iniciarAplicacion() {
     mostrarPantallaAcceso();
@@ -950,3 +1052,6 @@ async function iniciarAplicacion() {
 iniciarAplicacion();
 
 console.log("Mi Control Financiero conectado con Supabase.");
+
+            
+
